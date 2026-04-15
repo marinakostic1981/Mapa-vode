@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Uzorci vode - Kragujevac</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet mapa -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <style>
+    #map {
+      height: 80vh;
+    }
+
+    button {
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>📍 Uzorci vode - Kragujevac</h2>
+
+<div id="map"></div>
+
+<button onclick="dodajUzorak()">➕ Dodaj uzorak vode</button>
+
+<!-- Kamera / galerija -->
+<input type="file" accept="image/*" capture="camera" id="kamera" style="display:none">
+
+<script>
+  // MAPA
+  var map = L.map('map').setView([44.0128, 20.9114], 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: 'Mapa'
+  }).addTo(map);
+
+  // klik dugme
+  function dodajUzorak() {
+    document.getElementById('kamera').click();
+  }
+
+  // kad korisnik izabere sliku
+  document.getElementById('kamera').addEventListener('change', function(event) {
+
+    let file = event.target.files[0];
+
+    if (!file) return;
+
+    navigator.geolocation.getCurrentPosition(function(position) {
+
+      let lat = position.coords.latitude;
+      let lng = position.coords.longitude;
+
+      let opis = prompt("Unesi opis vode (boja, miris...)");
+
+      let url = URL.createObjectURL(file);
+
+      let marker = L.marker([lat, lng]).addTo(map);
+
+      marker.bindPopup(
+        "<b>Opis:</b> " + opis +
+        "<br><img src='" + url + "' width='150'>"
+      ).openPopup();
+
+    });
+
+  });
+</script>
+
+</body>
+</html>
